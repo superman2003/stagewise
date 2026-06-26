@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stagewise Accounts</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">Stagewise</div>
+      <button class="nav active" data-view="register">注册</button>
+      <button class="nav" data-view="accounts">账户</button>
+      <button class="nav" data-view="usage">用量</button>
+      <button class="nav" data-view="api-logs">API日志</button>
+      <button class="nav" data-view="config">配置</button>
+    </aside>
+
+    <main class="main">
+      <section id="view-register" class="view active">
+        <div class="toolbar">
+          <h1>注册任务</h1>
+          <div class="actions">
+            <button id="refreshStatus">刷新</button>
+            <button id="stopTask" class="danger">停止</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="form-grid compact">
+            <label>数量<input id="registerCount" type="number" min="1" value="1" /></label>
+            <label>并发<input id="registerWorkers" type="number" min="1" value="1" /></label>
+            <button id="startRegister" class="primary">开始注册</button>
+          </div>
+          <div id="taskStatus" class="status-line"></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar small">
+            <h2>日志</h2>
+            <div class="actions">
+              <button id="refreshLogs">刷新</button>
+              <button id="clearLogs" class="danger">清除</button>
+            </div>
+          </div>
+          <pre id="logs" class="logs"></pre>
+        </div>
+      </section>
+
+      <section id="view-accounts" class="view">
+        <div class="toolbar">
+          <h1>账户</h1>
+          <div class="actions">
+            <button id="refreshAccounts">刷新</button>
+            <button id="deleteSelected" class="danger">删除选中</button>
+          </div>
+        </div>
+        <div id="accountTestResult" class="test-result hidden">
+          <div class="test-result-head">
+            <div>
+              <div class="test-result-title">测试结果</div>
+              <div id="testResultMeta" class="test-result-meta"></div>
+            </div>
+            <span id="testResultBadge" class="badge">等待</span>
+          </div>
+          <div class="test-result-grid">
+            <div>
+              <div class="test-result-label">AI 响应</div>
+              <pre id="testResultAnswer" class="test-result-text"></pre>
+            </div>
+            <div>
+              <div class="test-result-label">诊断</div>
+              <pre id="testResultDetail" class="test-result-text"></pre>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="check"><input id="selectAllAccounts" type="checkbox" /></th>
+                <th>邮箱</th>
+                <th>计划</th>
+                <th>日用量</th>
+                <th>周用量</th>
+                <th>月用量</th>
+                <th>状态</th>
+                <th>更新时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="accountsBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <div id="accountsPageInfo" class="pager-info"></div>
+          <div class="pager-actions">
+            <label class="pager-size">每页
+              <select id="accountsPageSize">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <button id="accountsPrevPage">上一页</button>
+            <button id="accountsNextPage">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-usage" class="view">
+        <div class="toolbar">
+          <h1>用量</h1>
+          <div class="actions">
+            <button id="refreshUsagePage">刷新列表</button>
+            <button id="probeSelectedUsage" class="primary">刷新选中</button>
+            <button id="probeAllUsage">刷新全部</button>
+          </div>
+        </div>
+        <div class="summary" id="usageSummary"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="check"></th>
+                <th>邮箱</th>
+                <th>套餐</th>
+                <th>余额</th>
+                <th>日用量</th>
+                <th>周用量</th>
+                <th>月用量</th>
+                <th>API请求</th>
+                <th>API Tokens</th>
+                <th>会话</th>
+                <th>最近错误</th>
+              </tr>
+            </thead>
+            <tbody id="usageBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-api-logs" class="view">
+        <div class="toolbar">
+          <h1>API日志</h1>
+          <div class="actions">
+            <button id="refreshApiLogs">刷新</button>
+            <button id="clearApiLogs" class="danger">清除</button>
+          </div>
+        </div>
+        <div class="summary" id="apiLogSummary"></div>
+        <div class="table-wrap">
+          <table class="api-log-table">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>格式</th>
+                <th>模型</th>
+                <th>账号</th>
+                <th>状态</th>
+                <th>上游类型</th>
+                <th>耗时</th>
+                <th>代理</th>
+                <th>Tokens</th>
+                <th>Stream</th>
+                <th>Tools</th>
+                <th>响应/错误</th>
+              </tr>
+            </thead>
+            <tbody id="apiLogsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-config" class="view">
+        <div class="toolbar">
+          <h1>配置</h1>
+          <button id="saveConfig" class="primary">保存</button>
+        </div>
+        <div class="panel">
+          <h2>邮箱来源</h2>
+          <div class="form-grid">
+            <label>邮箱来源
+              <select data-config="mail_source">
+                <option value="cloudflare_temp_email">Cloudflare 临时邮箱</option>
+                <option value="imap_qq">IMAP QQ 域名邮箱</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="panel" data-mail-source-panel="cloudflare_temp_email">
+          <h2>Cloudflare 临时邮箱</h2>
+          <div class="form-grid">
+            <label>邮箱接口地址<input data-config="cloudflare_temp_email.cf_mail_api_base" /></label>
+            <label>邮箱域名<input data-config="cloudflare_temp_email.cf_mail_domain" /></label>
+            <label>管理密码<input data-config="cloudflare_temp_email.cf_mail_admin_password" type="password" /></label>
+            <label>备用密钥<input data-config="cloudflare_temp_email.cf_mail_jwt_secret" type="password" /></label>
+          </div>
+        </div>
+        <div class="panel" data-mail-source-panel="imap_qq">
+          <h2>IMAP QQ 域名邮箱</h2>
+          <div class="form-grid">
+            <label>IMAP 主机<input data-config="imap_qq_mail.imap_host" placeholder="imap.exmail.qq.com 或 imap.qq.com" /></label>
+            <label>IMAP 端口<input data-config="imap_qq_mail.imap_port" type="number" min="1" /></label>
+            <label>SSL
+              <select data-config="imap_qq_mail.imap_ssl">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>QQ 邮箱账号<input data-config="imap_qq_mail.username" placeholder="name@example.com" /></label>
+            <label>IMAP 授权码<input data-config="imap_qq_mail.password" type="password" /></label>
+            <label>域名<input data-config="imap_qq_mail.mail_domain" placeholder="example.com" /></label>
+            <label>地址模式
+              <select data-config="imap_qq_mail.address_mode">
+                <option value="catch_all">随机域名邮箱</option>
+                <option value="fixed">固定邮箱</option>
+              </select>
+            </label>
+            <label>固定邮箱<input data-config="imap_qq_mail.fixed_address" placeholder="fixed@example.com" /></label>
+            <label>随机前缀<input data-config="imap_qq_mail.local_prefix" placeholder="stagewise" /></label>
+            <label>IMAP 文件夹<input data-config="imap_qq_mail.folder" placeholder="INBOX" /></label>
+            <label>检查最新邮件数<input data-config="imap_qq_mail.max_messages" type="number" min="1" /></label>
+            <label>严格匹配收件人
+              <select data-config="imap_qq_mail.strict_recipient_match">
+                <option value="false">关闭</option>
+                <option value="true">开启</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Stagewise 上游</h2>
+          <div class="form-grid">
+            <label>接口地址<input data-config="stagewise.api_base" /></label>
+            <label>LLM 网关<input data-config="stagewise.llm_base" placeholder="https://llm.stagewise.io" /></label>
+            <label>控制台地址<input data-config="stagewise.console_origin" /></label>
+            <label>请求超时秒数<input data-config="stagewise.request_timeout" type="number" min="5" /></label>
+            <label>随机请求指纹
+              <select data-config="stagewise.randomize_fingerprint">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>发送 OTP 方式
+              <select data-config="stagewise.otp_send_mode">
+                <option value="api">接口发送</option>
+                <option value="browser">Playwright 浏览器发送</option>
+                <option value="browser_manual">浏览器接力发送</option>
+                <option value="browser_api">浏览器环境 API 发送</option>
+              </select>
+            </label>
+            <label>浏览器启动方式
+              <select data-config="stagewise.browser_launch_mode">
+                <option value="cdp_chrome">系统 Chrome</option>
+                <option value="playwright">Playwright 启动</option>
+                <option value="camoufox">Camoufox</option>
+              </select>
+            </label>
+            <label>浏览器无头模式
+              <select data-config="stagewise.browser_headless">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>浏览器通道<input data-config="stagewise.browser_channel" placeholder="chrome" /></label>
+            <label class="wide">浏览器可执行文件<input data-config="stagewise.browser_executable_path" placeholder="留空则使用默认浏览器包；也可填 Camoufox exe 路径" /></label>
+            <label>浏览器配置模式
+              <select data-config="stagewise.browser_profile_mode">
+                <option value="guest_default">访客模式（默认配置）</option>
+                <option value="guest">访客模式</option>
+                <option value="incognito">无痕模式</option>
+                <option value="normal">普通临时目录</option>
+              </select>
+            </label>
+            <label>浏览器配置目录<input data-config="stagewise.browser_user_data_dir" placeholder="留空则每次临时" /></label>
+            <label>Camoufox Humanize
+              <select data-config="stagewise.camoufox_humanize">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>Camoufox GeoIP
+              <select data-config="stagewise.camoufox_geoip">
+                <option value="false">关闭</option>
+                <option value="true">开启</option>
+              </select>
+            </label>
+            <label>Camoufox OS<input data-config="stagewise.camoufox_os" placeholder="windows" /></label>
+            <label class="wide">浏览器发送页<input data-config="stagewise.browser_otp_url" placeholder="https://console.stagewise.io/" /></label>
+            <label>浏览器超时秒数<input data-config="stagewise.browser_timeout_seconds" type="number" min="10" /></label>
+            <label>浏览器慢速毫秒<input data-config="stagewise.browser_slow_mo_ms" type="number" min="0" /></label>
+            <label>失败保留窗口
+              <select data-config="stagewise.browser_keep_open_on_error">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label class="wide">Captcha Response<input data-config="stagewise.captcha_response" type="password" placeholder="可用 scripts/import_stagewise_har.py 从 HAR 导入" /></label>
+            <label class="wide">User-Agent<input data-config="stagewise.user_agent" /></label>
+            <label>Accept-Language<input data-config="stagewise.accept_language" /></label>
+            <label>Visitor ID<input data-config="stagewise.visitor_id" /></label>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar small">
+            <h2>本地 API</h2>
+            <button id="refreshModels">重置模型列表</button>
+          </div>
+          <div class="form-grid">
+            <label>启用接口
+              <select data-config="api.enabled">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>API Key<input data-config="api.api_key" type="password" placeholder="客户端用 Authorization: Bearer 传入" /></label>
+            <label>默认模型<input data-config="api.default_model" placeholder="gpt-5.4-mini" /></label>
+            <label>账号策略
+              <select data-config="api.account_strategy">
+                <option value="round_robin">轮询</option>
+                <option value="first">固定第一个</option>
+              </select>
+            </label>
+            <label>上游鉴权
+              <select data-config="api.upstream_auth_transport">
+                <option value="cookie">Cookie</option>
+                <option value="bearer">Bearer</option>
+              </select>
+            </label>
+          </div>
+          <h3>API 日志</h3>
+          <div class="form-grid compact">
+            <label>记录元数据
+              <select data-config="api.logging.enabled">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>记录输入预览
+              <select data-config="api.logging.record_request">
+                <option value="false">关闭</option>
+                <option value="true">开启</option>
+              </select>
+            </label>
+            <label>记录响应预览
+              <select data-config="api.logging.record_response">
+                <option value="false">关闭</option>
+                <option value="true">开启</option>
+              </select>
+            </label>
+            <label>记录错误详情
+              <select data-config="api.logging.record_error">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+            <label>预览最大字符数<input data-config="api.logging.preview_max_chars" type="number" min="0" max="10000" /></label>
+            <label>最多保留日志条数<input data-config="api.logging.max_entries" type="number" min="0" /></label>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>运行参数</h2>
+          <div class="form-grid compact">
+            <label>验证码等待秒数<input data-config="runtime.otp_wait_seconds" type="number" min="10" /></label>
+            <label>发码后查收延迟秒数<input data-config="runtime.otp_initial_delay_seconds" type="number" min="0" /></label>
+            <label>邮箱检查间隔<input data-config="runtime.otp_poll_interval" type="number" min="1" /></label>
+            <label>验证码重发次数<input data-config="runtime.otp_resend_retries" type="number" min="0" /></label>
+            <label>邮箱网络重试次数<input data-config="runtime.mail_network_retries" type="number" min="0" /></label>
+            <label>默认并发数<input data-config="runtime.default_workers" type="number" min="1" /></label>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>网络</h2>
+          <div class="form-grid">
+            <label class="wide">代理地址（留空直连）<input data-config="network.proxy_url" placeholder="http://127.0.0.1:7890 或 http://user:pass@127.0.0.1:7890" /></label>
+            <label>TLS 证书校验
+              <select data-config="network.verify_tls">
+                <option value="true">开启</option>
+                <option value="false">关闭</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Local runtime and secrets
+config.json
+data/
+captures/
+browser-profile/
+browser-profile-camoufox/
+*.har
+*.log
+run-server*.log
+.env
+.env.*
+
+# Browser/cache/temp output
+.tmp/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
